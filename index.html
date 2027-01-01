@@ -1,25 +1,60 @@
-<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>秘密のメッセージ</title><style>
-*{box-sizing:border-box}body{margin:0;background:#000;color:#e94755;font-family:monospace;overflow:hidden}main{height:100dvh;display:grid;place-items:center}#intro{width:min(88vw,520px);font-size:clamp(12px,3.3vw,18px);line-height:1.7}#log{white-space:pre-wrap;min-height:8em}button{background:#a00026;color:#fff;border:1px solid #ff4264;padding:12px 18px;font:inherit;cursor:pointer}small{display:block;color:#777;margin-top:10px}canvas{position:absolute;inset:0;width:100%;height:100%;display:none} .green{color:#53df86}
-</style><main><section id="intro"><div id="log"></div><button id="go" hidden>СЕКРЕТНОЕ СООБЩЕНИЕ</button><small id="hint" hidden>スタート</small></section><canvas id="heart"></canvas></main><script>
-const lines=['[system] Initializing heart.PROTOCOL_v2.0...','[status] READY','> Секретное сообщение для тебя, открой его.'];
+<!doctype html>
+<html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret message</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#050505;color:#ddd;font:14px monospace;overflow:hidden}#intro{position:absolute;left:7%;right:7%;top:43%;transform:translateY(-25%)}#log{white-space:pre-line;line-height:1.8;color:#ec344e}button{margin-top:20px;background:#b9092c;color:white;border:0;border-radius:5px;padding:13px 20px;font:inherit;cursor:pointer}small{display:block;margin-top:12px;color:#777}canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
+</style>
+<div id="intro"><div id="log"></div><button id="go" hidden>秘密のメッセージ</button><small id="hint" hidden>スタート</small></div><canvas id="heart"></canvas>
+<script>
+const lines=['[system] Initializing heart.PROTOCOL_v2.0...','[status] READY','', '秘密のメッセージ','メッセージを開いてください'];
 const log=document.querySelector('#log'),go=document.querySelector('#go'),hint=document.querySelector('#hint');
-let l=0,k=0;function type(){if(l>=lines.length){go.hidden=false;hint.hidden=false;return}let s=lines[l];log.textContent=lines.slice(0,l).join('\n')+(l?'\n':'')+s.slice(0,k++);if(k>s.length){l++;k=0}setTimeout(type,24)}type();
-const phrases=['Я тебе кохаю','I love you','Te amo','Je t’aime','Ich liebe dich','Ti amo','愛してる','사랑해','我爱你','Seni seviyorum','Aku cinta kamu','Я тебя люблю','Eu te amo','S’agapo','Kocham cię','Anh yêu em','Jag älskar dig','Ik hou van jou','Jeg elsker dig','Minä rakastan sinua','Miluji tě','Szeretlek','Te iubesc','أحبك','मैं तुमसे प्यार करता हूँ','ฉันรักคุณ','Mahal kita','Volim te','Ljubim te','Kocham Ciebie','Ninakupenda','Σε αγαπώ','Rwy’n dy garu di','Të dua','Nakupenda','Mən səni sevirəm','Miluji tě','Maite zaitut','T’estimo','Aš tave myliu','Es tevi mīlu','Ma armastan sind','Ég elska þig','Я цябе кахаю','Люблю тебе','Обичам те','Те сакам','Љубам те','Amo-te','Ngiyakuthanda','Nakupenda','Te sakam','S’agapo','Ani ohev otakh','Seni seviyorum','Miluji tě','愛してる','사랑해','我愛你','Я тебе кохаю'];
-const canvas=document.querySelector('#heart'),ctx=canvas.getContext('2d');let words=[],start=0,progress=0;
+let li=0,ci=0;
+function type(){if(li===lines.length){go.hidden=false;hint.hidden=false;return}if(ci<lines[li].length){log.textContent+=lines[li][ci++];setTimeout(type,23)}else{log.textContent+='\n';li++;ci=0;setTimeout(type,180)}}type();
+const phrases=['Я тебе кохаю','I love you','Te amo','Je t’aime','Ich liebe dich','Ti amo','Seni seviyorum','愛してる','사랑해','我爱你','Σ’ αγαπώ','Eu te amo','Ik hou van jou','Kocham cię','Aku cinta kamu','Anh yêu em','Jag älskar dig','Jeg elsker deg','Jeg elsker dig','Minä rakastan sinua','Mahal kita','Saya cinta padamu','Aš tave myliu','Es tevi mīlu','Ma armastan sind','Szeretlek','Volim te','Ljubim te','Të dua','Я тебя люблю','Люблю тебе','मैं तुमसे प्यार करता हूँ','أحبك','دوستت دارم','אני אוהב אותך','Σ’ αγαπώ','Ngiyakuthanda','Nakupenda','Miluji tě','Ľúbim ťa','Te iubesc','Obicham te','T’estimo','Amo-te','Is breá liom tú','Eg elski teg','Miluju tě','Ana bahebak','Aloha au iā ʻoe','Bésame','Seni seviyorum'];
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+let W,H,items=[],start=0,raf=0,seed=17;
+function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function inside(x,y){return Math.pow(x*x+y*y-1,3)-x*x*y*y*y<=0}
 function build(){
- let w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);words=[];
- let W=w*.94,H=Math.min(h*.78,W*1.05),cx=w/2,cy=h*.48;
- let size=Math.max(8,Math.min(14,w/43)),row=size*1.45;let seed=17;function rand(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646}
- ctx.font='600 '+size+'px Arial';ctx.textBaseline='middle';
- // Trace a heart-shaped outline first, placing phrases along its edge.
- let path=[],length=0;for(let i=0;i<=1200;i++){let t=2*Math.PI*i/1200;let x=cx+W/2*Math.pow(Math.sin(t),3);let v=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);let y=cy+H/2*(.12-v/17);if(i){let p=path[i-1];length+=Math.hypot(x-p.x,y-p.y)}path.push({x,y,len:length})}
- let dist=0,j=1;while(dist<length){let s=phrases[Math.floor(rand()*phrases.length)],tw=ctx.measureText(s).width+3;if(dist+tw>length)break;let mid=dist+tw/2;while(j<path.length-1&&path[j].len<mid)j++;let p=path[j],prev=path[Math.max(0,j-8)],next=path[Math.min(path.length-1,j+8)];let angle=Math.atan2(next.y-prev.y,next.x-prev.x);if(angle>Math.PI/2)angle-=Math.PI;if(angle< -Math.PI/2)angle+=Math.PI;words.push({s,x:p.x,y:p.y,size,angle,phase:0});dist+=tw}
- // Fill the interior only after the outline is complete.
- let outline=words.length;
- for(let y=-H/2;y<=H/2;y+=row){let yy=-y/(H/2)*1.15;let spans=[],on=false,begin=0;for(let x=-W/2;x<=W/2;x++){let yes=inside(x/(W/2)*1.12,yy);if(yes&&!on){begin=x;on=true}if(!yes&&on){spans.push([begin,x]);on=false}}if(on)spans.push([begin,W/2]);for(let [a,b] of spans){let x=a+size;while(x<b-5){let choices=phrases.filter(s=>ctx.measureText(s).width+size<b-x);if(!choices.length)break;let s=choices[Math.floor(rand()*choices.length)],tw=ctx.measureText(s).width;words.push({s,x:cx+x,y:cy+y,size,angle:0,phase:1});x+=tw+4}}}
- words.outline=outline;
+ W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,2);canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+ const width=W*.96,height=Math.min(H*.46,width*.94),cx=W*.5,cy=H*.49;
+ // Map the implicit heart to a wide, centered silhouette.
+ const sx=width/2.28,sy=height/2.1,ox=cx,oy=cy+.05*sy;
+ const fs=Math.max(7,Math.min(13,W/43)),line=fs*1.35;
+ ctx.font=`600 ${fs}px Arial, sans-serif`;
+ const points=[];seed=17;
+ // Horizontal text rows, with boundary words appearing first.
+ for(let y=oy-1.12*sy;y<=oy+1.02*sy;y+=line){
+  let runs=[],a=null;
+  for(let x=ox-1.14*sx;x<=ox+1.14*sx;x+=1){
+   const yes=inside((x-ox)/sx,-(y-oy)/sy);
+   if(yes&&a===null)a=x;
+   if(!yes&&a!==null){runs.push([a,x]);a=null}
+  }
+  if(a!==null)runs.push([a,ox+1.14*sx]);
+  for(const [l,r] of runs){
+   let x=l+1;
+   while(x<r-8){
+    let p=phrases[Math.floor(rand()*phrases.length)],tw=ctx.measureText(p).width;
+    if(tw>r-x-1){p=phrases[1];tw=ctx.measureText(p).width}
+    if(tw>r-x-1)break;
+    const mid=x+tw/2,dist=Math.min(x-l,r-x-tw);
+    const edge=dist<fs*1.25||y<oy-.88*sy||y>oy+.87*sy;
+    const nx=(mid-ox)/sx,ny=-(y-oy)/sy;
+    const angle=(Math.atan2(nx,ny)+Math.PI*2)%(Math.PI*2);
+    points.push({p,x,y,edge,order:angle,fill:(y-(oy-1.12*sy))/(2.14*sy),shade:rand()});
+    x+=tw+fs*.42;
+   }
+  }
+ }
+ const edge=points.filter(p=>p.edge).sort((a,b)=>a.order-b.order);
+ const fill=points.filter(p=>!p.edge).sort((a,b)=>a.y-b.y||a.x-b.x);
+ items=[...edge.map((p,i)=>({...p,t:2500*i/Math.max(1,edge.length)})),...fill.map((p,i)=>({...p,t:2600+4300*i/Math.max(1,fill.length)}))];
 }
-function draw(t){if(!start)start=t;let elapsed=t-start;progress=Math.min(1,elapsed/12000);ctx.clearRect(0,0,innerWidth,innerHeight);ctx.font='600 '+(words[0]?.size||10)+'px Arial';ctx.textBaseline='middle';let edge=words.outline||0;let n=elapsed<4500?Math.floor(edge*elapsed/4500):edge+Math.floor((words.length-edge)*Math.min(1,(elapsed-4500)/7500));for(let i=0;i<n;i++){let q=words[i];ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.angle);ctx.fillStyle=i%7===0?'#ff747b':'#e03949';ctx.fillText(q.s,0,0);ctx.restore()}if(progress<1)requestAnimationFrame(draw)}
-go.onclick=()=>{document.querySelector('#intro').style.display='none';canvas.style.display='block';start=0;build();requestAnimationFrame(draw)};addEventListener('resize',()=>{if(canvas.style.display==='block'){build();if(progress===1){start=performance.now()-13000;requestAnimationFrame(draw)}}});
+function draw(t){if(!start)start=t;let elapsed=t-start;ctx.clearRect(0,0,W,H);const fs=Math.max(7,Math.min(13,W/43));ctx.font=`600 ${fs}px Arial, sans-serif`;ctx.textBaseline='middle';
+ for(const p of items){if(elapsed<p.t)continue;let a=Math.min(1,(elapsed-p.t)/280);ctx.globalAlpha=a;ctx.fillStyle=p.shade>.83?'#ff6970':'#e9323e';ctx.fillText(p.p,p.x,p.y)}
+ ctx.globalAlpha=1;if(elapsed<7500)raf=requestAnimationFrame(draw);
+}
+go.onclick=()=>{document.querySelector('#intro').style.display='none';canvas.style.display='block';build();start=0;raf=requestAnimationFrame(draw)};
+addEventListener('resize',()=>{if(canvas.style.display==='block'){cancelAnimationFrame(raf);build();start=performance.now()-8000;raf=requestAnimationFrame(draw)}});
 </script></html>
